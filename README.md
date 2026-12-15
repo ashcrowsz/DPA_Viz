@@ -30,7 +30,10 @@ python -m gaitkit.explorer . viz/explorer
 
 Requirements: Python 3, numpy, pandas, scipy, matplotlib and openpyxl.
 
-## Hosting the explorer on Cloudflare Pages
+## Hosting the explorer on Cloudflare Workers
+`wrangler.jsonc` deploys `viz/explorer/` as static assets, so the default deploy command `npx wrangler deploy` works with no build step. The `name` in that file must match the Worker's name in the Cloudflare dashboard.
+
+## Hosting the explorer on Cloudflare Pages (alternative)
 `viz/explorer/` is a ready-built static site: no build step and no server code.
 1. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and choose this repository.
 2. Set **Framework preset** to *None*, leave **Build command** empty, and set **Build output directory** to `viz/explorer`.

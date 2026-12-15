@@ -1,0 +1,9 @@
+// Cloudflare Workers static-assets deployment of the gait subject explorer.
+// "name" must match the Worker name in the Cloudflare dashboard.
+{
+  "name": "dpa-viz",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./viz/explorer"
+  }
+}
