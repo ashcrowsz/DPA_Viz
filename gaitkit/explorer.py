@@ -123,95 +123,153 @@ def build(root: Path, out: Path, step: int = 2, page_only: bool = False) -> Path
 PAGE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gait explorer: healthy adults and stroke survivors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1317;--panel:#161c22;--panel2:#1b232b;--line:#26303a;--text:#dde3ea;--muted:#8a96a3;
- --l:#5aa9ff;--r:#ff7a6b;--com:#e5c07b;--ok:#5fbf8f;--note:#e5c07b;--flag:#ff7a6b;--band:#8a96a3}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-a{color:#8cc4ff}
+/* Design tokens follow Astryx naming (color / spacing / radius / shadow); dark values are our own. */
+:root{color-scheme:dark;
+ --font-family-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --spacing-1:4px;--spacing-2:8px;--spacing-3:12px;--spacing-4:16px;--spacing-5:20px;--spacing-6:24px;--spacing-8:32px;
+ --radius-inner:6px;--radius-element:9px;--radius-container:14px;
+ --color-background-body:#0a0c0f;--color-background-surface:#111418;--color-background-card:#161a1f;--color-background-hover:#1d2229;
+ --color-border:#20252c;--color-border-emphasized:#2f3640;
+ --color-text-primary:#eceff3;--color-text-secondary:#8d96a2;--color-text-tertiary:#5f6873;
+ --color-accent:#8fb4ff;--color-success:#4cc38a;--color-warning:#e6b450;--color-error:#f2836f;
+ --shadow-low:0 1px 2px rgba(0,0,0,.4);--shadow-med:0 8px 24px rgba(0,0,0,.45);--shadow-high:0 18px 48px rgba(0,0,0,.55);
+ --l:#74a9ff;--r:#f4907e;
+ /* aliases used by page scripts */
+ --bg:var(--color-background-body);--panel:var(--color-background-surface);--panel2:var(--color-background-card);--line:var(--color-border);
+ --text:var(--color-text-primary);--muted:var(--color-text-secondary);--ok:var(--color-success);--note:var(--color-warning);--flag:var(--color-error)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--color-background-body);color:var(--color-text-primary);font:14px/1.5 var(--font-family-body);-webkit-font-smoothing:antialiased}
+a{color:var(--color-accent);text-decoration:none}a:hover{text-decoration:underline}
 body{display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:15px;margin:0;font-weight:650}
-nav{display:flex;gap:4px}nav button{background:none;border:1px solid transparent;color:var(--muted);padding:5px 12px;border-radius:5px;cursor:pointer;font:inherit}
-nav button.on{color:var(--text);background:#222b35;border-color:#3a4652}
-.credit{margin-left:auto;color:var(--muted);font-size:12px}
+/* header */
+header{display:flex;align-items:center;gap:var(--spacing-6);padding:var(--spacing-3) var(--spacing-6);border-bottom:1px solid var(--color-border)}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--color-text-secondary);font-size:12px}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--color-background-surface);border:1px solid var(--color-border);border-radius:var(--radius-element)}
+.seg button{background:none;border:0;color:var(--color-text-secondary);padding:5px 14px;border-radius:var(--radius-inner);cursor:pointer;font:500 13px var(--font-family-body);transition:background .15s,color .15s}
+.seg button:hover{color:var(--color-text-primary)}
+.seg button.on{background:var(--color-background-hover);color:var(--color-text-primary);box-shadow:var(--shadow-low)}
+.credit{margin-left:auto;color:var(--color-text-tertiary);font-size:12px}
 main{flex:1;min-height:0;position:relative}
 section{position:absolute;inset:0;display:none}section.on{display:flex}
-select,button.b{background:#222b35;color:var(--text);border:1px solid #3a4652;border-radius:4px;padding:4px 8px;font:inherit}
-button.b{cursor:pointer}button.b:hover{border-color:#5a6875}
+/* controls */
+select,button.b{appearance:none;-webkit-appearance:none;background:var(--color-background-card);color:var(--color-text-primary);border:1px solid var(--color-border-emphasized);
+ border-radius:var(--radius-inner);padding:6px 10px;font:500 13px var(--font-family-body);cursor:pointer}
+select{padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238d96a2' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 10px center}
+select:hover,button.b:hover{border-color:var(--color-text-tertiary)}
+select:focus-visible,button:focus-visible{outline:2px solid var(--color-accent);outline-offset:1px}
+button.ghost{background:none;border-color:transparent;color:var(--color-text-secondary);padding:6px 9px}
+button.ghost:hover{background:var(--color-background-hover);color:var(--color-text-primary)}
+button.primary{background:var(--color-text-primary);color:var(--color-background-body);border-color:transparent;font-weight:600;min-width:76px}
+button.primary:hover{background:#fff}
 /* compare */
 #compare{flex-direction:column}
-#views{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
-.view{background:var(--bg);display:flex;flex-direction:column;min-width:0;min-height:0}
-.ctl{display:flex;flex-wrap:wrap;gap:6px;padding:7px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
-.facts{display:flex;flex-wrap:wrap;gap:3px 12px;padding:5px 10px;color:var(--muted);font-size:12px}
-.facts b{color:var(--text);font-weight:600}
-.tag{padding:0 6px;border-radius:3px;background:#2b3540;color:var(--text)}.tag.stroke{background:#5a2a2a}.tag.healthy{background:#1f3d5a}.tag.warn{background:#5a4a1f}
-.stage{position:relative;flex:0 0 40%;min-height:200px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#views{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-4);padding:var(--spacing-4) var(--spacing-4) 0}
+.view{background:var(--color-background-surface);border:1px solid var(--color-border);border-radius:var(--radius-container);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.ctl{display:flex;flex-wrap:wrap;gap:var(--spacing-2);align-items:center;padding:var(--spacing-3) var(--spacing-3) var(--spacing-2)}
+.ctl .sub{font-weight:600}
+.ctl .sp{flex:1}
+.facts{display:flex;flex-wrap:wrap;gap:var(--spacing-1) var(--spacing-4);padding:0 var(--spacing-4) var(--spacing-3);color:var(--color-text-secondary);font-size:12.5px}
+.facts b{color:var(--color-text-primary);font-weight:600}
+.tag{padding:1px 8px;border-radius:99px;background:var(--color-background-hover);color:var(--color-text-primary);font-size:11.5px;font-weight:500}
+.tag.stroke{background:rgba(242,131,111,.14);color:var(--color-error)}.tag.healthy{background:rgba(116,169,255,.14);color:var(--l)}.tag.warn{background:rgba(230,180,80,.14);color:var(--color-warning)}
+.stage{position:relative;flex:1 1 52%;min-height:220px;background:radial-gradient(120% 90% at 50% 35%,#151a20 0,#0c0f12 70%);border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
-.ev{position:absolute;left:10px;bottom:6px;font-size:12px}.l{color:var(--l)}.r{color:var(--r)}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none}
-.subtabs{display:flex;gap:2px;padding:6px 10px 0;background:var(--panel)}
-.subtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:4px 10px;cursor:pointer;font:inherit}
-.subtabs button.on{color:var(--text);border-bottom-color:#8cc4ff}
-.pane{flex:1;min-height:0;overflow:auto;padding:10px 12px;background:var(--panel)}
-.find{display:flex;gap:8px;margin:0 0 7px;align-items:flex-start}
-.dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:6px}.dot.ok{background:var(--ok)}.dot.note{background:var(--note)}.dot.flag{background:var(--flag)}
-.disclaim{color:var(--muted);font-size:11.5px;margin-top:10px}
-table.mt{width:100%;border-collapse:collapse;font-size:12px}
-table.mt th{text-align:left;color:var(--muted);font-weight:500;padding:3px 4px;border-bottom:1px solid var(--line)}
-table.mt td{padding:4px 4px;border-bottom:1px solid #1f272f;vertical-align:middle}
+.stage canvas:active{cursor:grabbing}
+.stage .tri{position:absolute;right:var(--spacing-3);top:var(--spacing-3);font-size:12px;padding:4px 26px 4px 8px;background-color:rgba(17,20,24,.8);backdrop-filter:blur(6px)}
+.ev{position:absolute;left:var(--spacing-4);bottom:var(--spacing-3);font-size:12px;font-weight:500}.l{color:var(--l)}.r{color:var(--r)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--color-text-secondary);pointer-events:none}
+.subtabs{margin:var(--spacing-3) var(--spacing-3) 0;align-self:flex-start}
+.pane{flex:1 1 48%;min-height:0;overflow:auto;padding:var(--spacing-3) var(--spacing-4) var(--spacing-4)}
+.find{display:flex;gap:var(--spacing-3);margin:0 0 var(--spacing-2);align-items:flex-start;line-height:1.5}
+.dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:7px}.dot.ok{background:var(--color-success)}.dot.note{background:var(--color-warning)}.dot.flag{background:var(--color-error)}
+.legend .dot{display:inline-block;margin:0 4px 0 0;vertical-align:middle}
+.disclaim{color:var(--color-text-tertiary);font-size:12px;margin-top:var(--spacing-4);line-height:1.5}
+table.mt{width:100%;border-collapse:collapse;font-size:13px}
+table.mt th{text-align:left;color:var(--color-text-tertiary);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:var(--spacing-2) var(--spacing-1);border-bottom:1px solid var(--color-border)}
+table.mt td{padding:var(--spacing-2) var(--spacing-1);border-bottom:1px solid var(--color-border);vertical-align:middle}
+table.mt td span{font-size:12px}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.zbar{position:relative;height:10px;width:110px;background:linear-gradient(90deg,#3a2424 0 16.6%,#2e3540 16.6% 83.3%,#3a2424 83.3%);border-radius:3px}
-.zbar i{position:absolute;top:-2px;width:3px;height:14px;border-radius:1px}
-.zbar .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#56616d}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.chart{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-.chart h4{margin:0 0 2px;font-size:12px;font-weight:600}.chart .u{color:var(--muted);font-weight:400}
-.chart svg{display:block;width:100%;height:120px}
-.legend{display:flex;gap:12px;color:var(--muted);font-size:11.5px;margin-bottom:8px;flex-wrap:wrap}
-.sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
-footer{display:flex;align-items:center;gap:10px;padding:7px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
-footer input[type=range]{flex:1;min-width:120px}#clock{font-variant-numeric:tabular-nums;width:90px;color:var(--muted)}
+.zbar{position:relative;height:6px;width:110px;background:linear-gradient(90deg,rgba(242,131,111,.25) 0 16.6%,var(--color-background-hover) 16.6% 83.3%,rgba(242,131,111,.25) 83.3%);border-radius:99px}
+.zbar i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px}
+.zbar .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--color-text-tertiary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--spacing-3)}
+.chart{background:var(--color-background-card);border:1px solid var(--color-border);border-radius:var(--radius-element);padding:var(--spacing-2) var(--spacing-3)}
+.chart h4{margin:0 0 2px;font-size:12.5px;font-weight:600}.chart .u{color:var(--color-text-tertiary);font-weight:400}
+.chart svg{display:block;width:100%;height:116px}
+.legend{display:flex;gap:var(--spacing-4);color:var(--color-text-secondary);font-size:12px;margin-bottom:var(--spacing-3);flex-wrap:wrap}
+.sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+/* transport bar */
+.transport{display:flex;align-items:center;gap:var(--spacing-3);margin:var(--spacing-4);padding:var(--spacing-2) var(--spacing-3);background:var(--color-background-surface);
+ border:1px solid var(--color-border);border-radius:var(--radius-container);box-shadow:var(--shadow-med);flex-wrap:wrap}
+.transport input[type=range]{flex:1;min-width:120px;accent-color:var(--color-text-primary)}
+#clock{font-variant-numeric:tabular-nums;width:58px;color:var(--color-text-secondary);font-size:12.5px}
+details.opts{position:relative}
+details.opts summary{list-style:none;cursor:pointer;color:var(--color-text-secondary);padding:6px 10px;border-radius:var(--radius-inner);font-weight:500;font-size:13px}
+details.opts summary::-webkit-details-marker{display:none}
+details.opts summary:hover,details.opts[open] summary{background:var(--color-background-hover);color:var(--color-text-primary)}
+.menu{position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;width:250px;padding:var(--spacing-3);display:grid;gap:var(--spacing-3);
+ background:var(--color-background-card);border:1px solid var(--color-border-emphasized);border-radius:var(--radius-element);box-shadow:var(--shadow-high)}
+.menu label{display:flex;align-items:center;gap:var(--spacing-2);font-size:13px}
+.menu label.row{justify-content:space-between}
+.menu input[type=checkbox]{accent-color:var(--color-accent);width:15px;height:15px}
+.menu hr{border:0;border-top:1px solid var(--color-border);margin:0}
 /* population */
-#population{padding:14px 18px;gap:18px;overflow:auto}
+#population{padding:var(--spacing-6);gap:var(--spacing-6);overflow:auto}
 #popChart{flex:1 1 640px;min-width:320px}#popSide{flex:0 1 320px;min-width:260px}
-#popChart svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
-.axes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
-.card h3{margin:0 0 6px;font-size:13px}
-.statrow{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #1f272f}
+#popChart svg{width:100%;height:auto;background:var(--color-background-surface);border:1px solid var(--color-border);border-radius:var(--radius-container)}
+.axes{display:flex;gap:var(--spacing-3);flex-wrap:wrap;margin-bottom:var(--spacing-4);align-items:center;color:var(--color-text-secondary);font-size:13px}
+.axes label{display:flex;gap:var(--spacing-2);align-items:center}
+.card{background:var(--color-background-surface);border:1px solid var(--color-border);border-radius:var(--radius-container);padding:var(--spacing-4);margin-bottom:var(--spacing-3)}
+.card h3{margin:0 0 var(--spacing-2);font-size:13.5px;font-weight:600}
+.card p{line-height:1.5}
+.statrow{display:flex;justify-content:space-between;gap:var(--spacing-3);padding:5px 0;border-bottom:1px solid var(--color-border);font-size:13px}
+.statrow:last-of-type{border-bottom:0}
+.statrow span:first-child{color:var(--color-text-secondary)}
 /* guide */
 #guide{overflow:auto;justify-content:center}
-#guide article{max-width:860px;padding:22px 26px 60px}
-#guide h2{font-size:20px;margin:6px 0 4px}#guide h3{font-size:15px;margin:22px 0 6px}
-#guide p,#guide li{color:#c9d1da}#guide dt{font-weight:600;margin-top:8px}#guide dd{margin:2px 0 0 0;color:#c9d1da}
-.phase{display:flex;height:34px;border-radius:5px;overflow:hidden;margin:8px 0 2px;font-size:12px}
+#guide article{max-width:760px;padding:var(--spacing-8) var(--spacing-6) 80px}
+#guide h2{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:var(--spacing-4) 0 var(--spacing-3)}
+#guide h3{font-size:17px;margin:var(--spacing-8) 0 var(--spacing-2);letter-spacing:-.01em}
+#guide p,#guide li,#guide dd{color:#c4cbd4;line-height:1.65}
+#guide li{margin-bottom:4px}
+#guide dt{font-weight:600;margin-top:var(--spacing-4)}#guide dd{margin:2px 0 0}
+.phase{display:flex;height:38px;border-radius:var(--radius-element);overflow:hidden;margin:var(--spacing-3) 0 var(--spacing-1);font-size:12.5px;font-weight:500}
 .phase div{display:grid;place-items:center}
-@media (max-width:900px){#compare{overflow:auto}#views{flex:none;grid-template-columns:1fr}
- .view{min-height:auto}.stage{flex:0 0 300px}.pane{flex:none;overflow:visible}
- footer{position:sticky;bottom:0;background:var(--bg);z-index:2}.credit{margin-left:0}}
+@media (max-width:900px){header{gap:var(--spacing-3);padding:var(--spacing-3) var(--spacing-4);flex-wrap:wrap}.credit{margin-left:0;width:100%}
+ #compare{overflow:auto}#views{flex:none;grid-template-columns:1fr;padding:var(--spacing-3) var(--spacing-3) 0;gap:var(--spacing-3)}
+ .view{min-height:auto}.stage{flex:0 0 320px}.pane{flex:none;overflow:visible}
+ .transport{position:sticky;bottom:0;margin:var(--spacing-3);z-index:3}#population{padding:var(--spacing-3)}}
 </style></head><body>
-<header><h1>Gait explorer</h1>
-<nav><button data-s="compare" class="on">Compare</button><button data-s="population">Population</button><button data-s="guide">Guide</button></nav>
+<header><div class="brand"><h1>Gait explorer</h1><span>138 healthy adults &middot; 50 stroke survivors</span></div>
+<nav class="seg"><button data-s="compare" class="on">Compare</button><button data-s="population">Population</button><button data-s="guide">Guide</button></nav>
 <span class="credit">Data: <a href="https://doi.org/10.1038/s41597-023-02767-y" target="_blank" rel="noopener">Van Criekinge et al., Scientific Data 2023</a> &middot; not for clinical use</span></header>
 <main>
 <section id="compare" class="on">
  <div id="views"></div>
- <footer><button class="b" id="play">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock"></span>
- <label title="Each subject's stride takes the same time on screen, so slow and fast walkers line up phase by phase"><input id="sync" type="checkbox" checked> align by stride</label>
- <label><input id="follow" type="checkbox" checked> follow walker</label>
- <label><input id="trail" type="checkbox" checked> CoM trail</label>
- <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
- <label>list by <select id="order"><option value="id">number</option><option value="speed">walking speed</option><option value="flags">most findings</option></select></label></footer>
+ <div class="transport"><button class="b primary" id="play">Play</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="time"><span id="clock">0.00 s</span>
+  <div class="seg" id="mode" title="How each person is drawn"><button data-m="body" class="on">Body</button><button data-m="skeleton">Skeleton</button><button data-m="both">Both</button></div>
+  <details class="opts"><summary>Options</summary><div class="menu">
+   <label title="Each subject's stride takes the same time on screen, so slow and fast walkers line up phase by phase"><input id="sync" type="checkbox" checked> Align by stride</label>
+   <label><input id="follow" type="checkbox" checked> Follow walker</label>
+   <label><input id="trail" type="checkbox" checked> Centre-of-mass trail</label><hr>
+   <label class="row">Playback speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+   <label class="row">List people by <select id="order"><option value="id">number</option><option value="speed">walking speed</option><option value="flags">most findings</option></select></label>
+  </div></details></div>
 </section>
 <section id="population">
  <div id="popChart"><div class="axes">
-  <label>x <select id="ax"></select></label><label>y <select id="ay"></select></label>
-  <label>click loads into <select id="target"><option value="0">left panel</option><option value="1" selected>right panel</option></select></label></div>
+  <label>X <select id="ax"></select></label><label>Y <select id="ay"></select></label>
+  <label>Click loads into <select id="target"><option value="0">left panel</option><option value="1" selected>right panel</option></select></label></div>
   <svg id="scatter" viewBox="0 0 760 520"></svg>
-  <div class="legend" style="margin-top:6px"><span><span class="sw" style="background:#5aa9ff;height:9px;width:9px;border-radius:50%"></span>healthy adult</span>
-  <span><span class="sw" style="background:#ff7a6b;height:9px;width:9px;border-radius:50%"></span>stroke survivor</span>
-  <span>shaded band = middle 90% of healthy adults on the x measure</span></div></div>
+  <div class="legend" style="margin-top:var(--spacing-3)"><span><span class="sw" style="background:#74a9ff;height:9px;width:9px;border-radius:50%"></span>healthy adult</span>
+  <span><span class="sw" style="background:#f4907e;height:9px;width:9px;border-radius:50%"></span>stroke survivor</span>
+  <span>shaded band: middle 90% of healthy adults on the X measure</span></div></div>
  <div id="popSide"></div>
 </section>
 <section id="guide"><article id="guideText"></article></section>
@@ -248,17 +306,17 @@ const loadSubject = id => loadScript('data/S_' + id + '.js', () => window.SUBJ &
 // ---------- compare views
 function makeView(defaultGroup, defaultSubject){
   const el = document.createElement('div'); el.className = 'view';
-  el.innerHTML = `<div class="ctl"><select class="grp"><option value="healthy">Healthy adults</option><option value="stroke">Stroke survivors</option></select>
-    <select class="sub"></select><select class="tri" title="walking trial"></select>
-    <button class="b prev" title="previous subject">&larr;</button><button class="b next" title="next subject">&rarr;</button></div>
+  el.innerHTML = `<div class="ctl"><select class="grp" aria-label="group"><option value="healthy">Healthy adults</option><option value="stroke">Stroke survivors</option></select>
+    <select class="sub" aria-label="person"></select><span class="sp"></span>
+    <button class="b ghost prev" title="previous person" aria-label="previous person">&#8249;</button><button class="b ghost next" title="next person" aria-label="next person">&#8250;</button></div>
     <div class="facts"></div>
-    <div class="stage"><canvas></canvas><div class="ev"></div><div class="loading"></div></div>
-    <div class="subtabs"><button data-p="read" class="on">Reading</button><button data-p="metrics">Metrics</button><button data-p="curves">Curves</button></div>
+    <div class="stage"><canvas></canvas><select class="tri" title="walking trial" aria-label="walking trial"></select><div class="ev"></div><div class="loading"></div></div>
+    <div class="seg subtabs"><button data-p="read" class="on">Reading</button><button data-p="metrics">Metrics</button><button data-p="curves">Curves</button></div>
     <div class="pane"></div>`;
   document.getElementById('views').appendChild(el);
   const v = {el, cv: el.querySelector('canvas'), grp: el.querySelector('.grp'), sub: el.querySelector('.sub'),
              tri: el.querySelector('.tri'), facts: el.querySelector('.facts'), ev: el.querySelector('.ev'),
-             loading: el.querySelector('.loading'), pane: el.querySelector('.pane'), D: null, S: null, zoom: 1, tab: 'read'};
+             loading: el.querySelector('.loading'), pane: el.querySelector('.pane'), D: null, S: null, zoom: 1.45, tab: 'read'};
   v.cx = v.cv.getContext('2d');
   v.fillSubjects = () => {
     const keep = v.sub.value; let list = INDEX.filter(s => s.group === v.grp.value);
@@ -325,8 +383,8 @@ function renderPane(v){
   const S = v.S, id = v.sub.value;
   if (!S) { v.pane.innerHTML = '<span style="color:var(--muted)">loading…</span>'; return; }
   if (v.tab === 'read') {
-    v.pane.innerHTML = `<div class="legend"><span><span class="dot ok" style="display:inline-block"></span> typical</span>
-      <span><span class="dot note" style="display:inline-block"></span> worth noting</span><span><span class="dot flag" style="display:inline-block"></span> clearly different from healthy adults</span></div>` +
+    v.pane.innerHTML = `<div class="legend"><span><span class="dot ok"></span> typical</span>
+      <span><span class="dot note"></span> worth noting</span><span><span class="dot flag"></span> clearly different from healthy adults</span></div>` +
       S.findings.map(f => `<div class="find"><span class="dot ${f.level}"></span><div>${esc(f.text)}</div></div>`).join('') +
       `<div class="disclaim">Automatic description of one lab recording, compared with the ${COUNTS.healthy} healthy adults in this dataset (aged 21–86). It is not a clinical assessment.
        Which side a stroke affected isn't in the shared data, so "more affected side" is inferred from stance time. Based on ${S.metrics.n_strides} strides, ${S.metrics.n_clean} with a clean force-plate strike.</div>`;
@@ -389,7 +447,7 @@ function proj(v, p){
   const x = px * cy - py * sy, y = px * sy + py * cy;
   const yy = y * cp + z * sp, zz = -y * sp + z * cp;
   const s = v.zoom * Math.min(v.cv.width, v.cv.height) / 2300, d = 6000 / (6000 + yy);
-  return [v.cv.width / 2 + x * s * d, v.cv.height * 0.5 - zz * s * d, yy];
+  return [v.cv.width / 2 + x * s * d, v.cv.height * 0.5 - zz * s * d, yy, s * d];
 }
 function frameOf(v){
   const D = v.D; if (!D) return 0; const n = D.frames.length;
@@ -404,6 +462,88 @@ function phaseOf(D, f, side){ // % of stride for this side at frame f, or null b
   for (let i = 0; i + 1 < fs.length; i++) if (f >= fs[i] && f < fs[i + 1]) return 100 * (f - fs[i]) / (fs[i + 1] - fs[i]);
   return null;
 }
+
+// ---------- body silhouette: rounded, tapered limbs around estimated joint centres
+const MODE = () => document.querySelector('#mode button.on').dataset.m;
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b)); views.forEach(draw); });
+const V = {
+  ok: p => p && p[0] !== null && p[0] !== undefined,
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], len: a => Math.hypot(a[0], a[1], a[2]),
+  mid: (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+  toward: (a, b, mm) => { const d = V.sub(b, a), L = V.len(d) || 1; return V.add(a, V.mul(d, Math.min(mm, 0.4 * L) / L)); },
+};
+function bodyParts(D, fr){
+  if (!D.idx) D.idx = Object.fromEntries(D.names.map((n, i) => [n, i]));
+  const g = n => { const p = fr[D.idx[n]]; return V.ok(p) ? p : null; };
+  const J = {}, parts = [];
+  const LA = g('LASI'), RA = g('RASI');
+  if (LA && RA) {  // hip joint centres: inside and below the pelvis markers
+    const w = V.sub(RA, LA), pw = V.len(w);
+    J.LH = V.add(V.add(LA, V.mul(w, 0.17)), [0, 0, -0.27 * pw]); J.RH = V.add(V.sub(RA, V.mul(w, 0.17)), [0, 0, -0.27 * pw]);
+    J.pelvis = V.mid(J.LH, J.RH);
+  }
+  for (const s of 'LR') {  // knee and ankle markers sit on the outside of the joint
+    const o = s === 'L' ? 'R' : 'L';
+    const k = g(s + 'KNE'), ko = g(o + 'KNE'), a = g(s + 'ANK'), ao = g(o + 'ANK');
+    if (k) J[s + 'K'] = ko ? V.toward(k, ko, 45) : k;
+    if (a) J[s + 'A'] = ao ? V.toward(a, ao, 32) : a;
+    const sh = g(s + 'SHO'); if (sh) J[s + 'S'] = V.add(sh, [0, 0, -45]);
+    J[s + 'E'] = g(s + 'ELB'); J[s + 'W'] = g(s + 'WRA'); J[s + 'F'] = g(s + 'FIN');
+    J[s + 'He'] = g(s + 'HEE'); J[s + 'T'] = g(s + 'TOE');
+  }
+  const c7 = g('C7'), clav = g('CLAV');
+  if (c7 && clav) J.neck = V.add(V.mid(c7, clav), [0, 0, 10]);
+  const hm = ['LFHD', 'RFHD', 'LBHD', 'RBHD'].map(g).filter(Boolean);
+  if (hm.length >= 3) J.head = V.add(V.mul(hm.reduce(V.add), 1 / hm.length), [0, 0, -15]);
+  const cap = (a, b, wa, wb, side) => { if (J[a] && J[b]) parts.push({kind: 'cap', a: J[a], b: J[b], wa, wb, side}); };
+  for (const s of 'LR') {
+    cap(s + 'H', s + 'K', 150, 104, s); cap(s + 'K', s + 'A', 100, 66, s); cap(s + 'He', s + 'T', 70, 52, s);
+    if (J[s + 'A'] && J[s + 'He']) cap(s + 'A', s + 'He', 70, 64, s);
+    cap(s + 'S', s + 'E', 96, 78, s); cap(s + 'E', s + 'W', 76, 56, s); cap(s + 'W', s + 'F', 56, 36, s);
+  }
+  if (J.LS && J.RS && J.LH && J.RH) parts.push({kind: 'torso', pts: [J.LS, J.RS, J.RH, J.LH], side: 'C'});
+  if (J.neck && J.pelvis) cap('neck', 'pelvis', 230, 250, 'C');
+  if (J.neck && J.head) cap('neck', 'head', 92, 92, 'C');
+  if (J.head) parts.push({kind: 'head', c: J.head, r: 105, side: 'C'});
+  return parts;
+}
+const BODY_COL = {C: [204, 210, 218], L: [172, 194, 228], R: [228, 188, 180]};
+function drawBody(v, D, fr, alpha){
+  const cx = v.cx, parts = bodyParts(D, fr);
+  for (const p of parts) {
+    if (p.kind === 'cap') { p.P = proj(v, p.a); p.Q = proj(v, p.b); p.depth = p.P && p.Q ? (p.P[2] + p.Q[2]) / 2 : -1e9; }
+    else if (p.kind === 'torso') { p.Ps = p.pts.map(q => proj(v, q)); p.depth = p.Ps.every(Boolean) ? p.Ps.reduce((s, q) => s + q[2], 0) / 4 : -1e9; }
+    else { p.P = proj(v, p.c); p.depth = p.P ? p.P[2] : -1e9; }
+  }
+  const ds = parts.map(p => p.depth).filter(d => d > -1e9), dmin = Math.min(...ds), dmax = Math.max(...ds);
+  parts.sort((a, b) => b.depth - a.depth);
+  const outline = 'rgba(10,12,15,0.9)';
+  for (const p of parts) {
+    if (p.depth === -1e9) continue;
+    const shade = 0.62 + 0.38 * (dmax > dmin ? (dmax - p.depth) / (dmax - dmin) : 1);  // nearer parts are lighter
+    const c = BODY_COL[p.side], fill = `rgba(${c.map(x => Math.round(x * shade)).join(',')},${alpha})`;
+    cx.lineJoin = 'round';
+    if (p.kind === 'cap') {
+      const [x1, y1, , k1] = p.P, [x2, y2, , k2] = p.Q, ra = p.wa / 2 * k1, rb = p.wb / 2 * k2, ang = Math.atan2(y2 - y1, x2 - x1);
+      cx.beginPath(); cx.arc(x1, y1, ra, ang + Math.PI / 2, ang + 1.5 * Math.PI); cx.arc(x2, y2, rb, ang - Math.PI / 2, ang + Math.PI / 2); cx.closePath();
+    } else if (p.kind === 'torso') {
+      cx.beginPath(); p.Ps.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath();
+      const k = p.Ps[0][3]; cx.lineWidth = 120 * k + 3; cx.strokeStyle = outline; cx.stroke(); cx.lineWidth = 120 * k; cx.strokeStyle = fill; cx.stroke(); cx.fillStyle = fill; cx.fill(); continue;
+    } else {
+      cx.beginPath(); cx.ellipse(p.P[0], p.P[1], p.r * p.P[3] * 0.86, p.r * p.P[3], 0, 0, 7);
+    }
+    cx.lineWidth = 1.5 * devicePixelRatio; cx.strokeStyle = outline; cx.stroke(); cx.fillStyle = fill; cx.fill();
+  }
+}
+function drawShadow(v, D, c){
+  if (!c) return; const q = proj(v, [c[0], c[1], D.floor]); if (!q) return;
+  const g = v.cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], 260 * q[3]);
+  g.addColorStop(0, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  v.cx.save(); v.cx.translate(q[0], q[1]); v.cx.scale(1, 0.32); v.cx.translate(-q[0], -q[1]);
+  v.cx.fillStyle = g; v.cx.beginPath(); v.cx.arc(q[0], q[1], 260 * q[3], 0, 7); v.cx.fill(); v.cx.restore();
+}
 function line(v, a, b){ const p = proj(v, a), q = proj(v, b); if (!p || !q) return; v.cx.beginPath(); v.cx.moveTo(p[0], p[1]); v.cx.lineTo(q[0], q[1]); v.cx.stroke(); }
 function draw(v){
   const cv = v.cv, cx = v.cx, w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio;
@@ -412,25 +552,30 @@ function draw(v){
   cx.clearRect(0, 0, w, h);
   const D = v.D, f = D ? frameOf(v) : 0;
   const c = D && D.com && D.com[f] && D.com[f][0] !== null ? D.com[f] : null, fz = D ? D.floor : -950;
-  v.origin = document.getElementById('follow').checked && c ? [c[0], c[1], fz + 900] : [0, 0, fz + 900];
-  cx.strokeStyle = '#222c35'; cx.lineWidth = 1;
+  v.origin = document.getElementById('follow').checked && c ? [c[0], c[1], fz + 780] : [0, 0, fz + 780];
+  cx.strokeStyle = '#1a2027'; cx.lineWidth = 1;
   const gx = Math.round(v.origin[0] / 500) * 500, gy = Math.round(v.origin[1] / 500) * 500;
   for (let g = -3000; g <= 3000; g += 500) line(v, [gx + g, gy - 1500, fz], [gx + g, gy + 1500, fz]);
   for (let g = -1500; g <= 1500; g += 500) line(v, [gx - 3000, gy + g, fz], [gx + 3000, gy + g, fz]);
   if (!D) return;
   const P = D.frames[f].map(p => proj(v, p)), lw = 2.6 * devicePixelRatio;
   if (D.com && document.getElementById('trail').checked) {
-    cx.strokeStyle = '#e5c07b88'; cx.lineWidth = lw * 0.6; cx.beginPath(); let st = false;
+    cx.strokeStyle = 'rgba(230,180,80,0.55)'; cx.lineWidth = lw * 0.6; cx.beginPath(); let st = false;
     for (let i = 0; i <= f; i++) { const q = proj(v, D.com[i]); if (!q) continue; st ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); st = true; }
     cx.stroke();
   }
+  const mode = MODE();
+  drawShadow(v, D, c);
+  if (mode !== 'skeleton') drawBody(v, D, D.frames[f], mode === 'both' ? 0.55 : 1);
+  if (mode !== 'body') {
   const segs = D.segments.map(([a, b]) => [a, b, (P[a] && P[b]) ? (P[a][2] + P[b][2]) / 2 : 0]).sort((p, q) => q[2] - p[2]);
   cx.lineCap = 'round';
   for (const [a, b] of segs) { if (!P[a] || !P[b]) continue;
     const na = D.names[a], nb = D.names[b], side = na[0] === nb[0] ? na[0] : 'C';
-    cx.strokeStyle = side === 'L' ? css('--l') : side === 'R' ? css('--r') : '#c8d0da'; cx.lineWidth = lw;
+    cx.strokeStyle = side === 'L' ? css('--l') : side === 'R' ? css('--r') : '#c8d0da'; cx.lineWidth = mode === 'both' ? lw * 0.7 : lw;
     cx.beginPath(); cx.moveTo(P[a][0], P[a][1]); cx.lineTo(P[b][0], P[b][1]); cx.stroke(); }
-  if (c) { const q = proj(v, c); if (q) { cx.fillStyle = '#e5c07b'; cx.beginPath(); cx.arc(q[0], q[1], lw * 1.7, 0, 7); cx.fill(); } }
+  }
+  if (c) { const q = proj(v, c); if (q) { cx.fillStyle = '#e6b450'; cx.beginPath(); cx.arc(q[0], q[1], lw * 1.7, 0, 7); cx.fill(); } }
   const tabs = (D.first_frame - 1) / 100 + f / D.rate;
   v.ev.innerHTML = D.events.filter(e => Math.abs(e.time - tabs) < 0.06).map(e => `<span class="${e.context[0] === 'L' ? 'l' : 'r'}">${e.context} ${e.label}</span>`).join(' &middot; ');
   if (v.tab === 'curves') ['L', 'R'].forEach(side => {
@@ -455,6 +600,7 @@ document.getElementById('order').onchange = () => views.forEach(v => v.fillSubje
 addEventListener('keydown', e => { if (e.code === 'Space' && !['SELECT', 'INPUT'].includes(e.target.tagName) && document.getElementById('compare').classList.contains('on')) { e.preventDefault(); toggle(); } });
 addEventListener('resize', () => views.forEach(draw));
 
+document.addEventListener('click', e => { const d = document.querySelector('details.opts'); if (d.open && !d.contains(e.target)) d.open = false; });
 // ---------- population
 const axOpts = Object.entries(META.metrics).map(([k, d]) => `<option value="${k}">${d.label} (${d.unit})</option>`).join('');
 const ax = document.getElementById('ax'), ay = document.getElementById('ay');
