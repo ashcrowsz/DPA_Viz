@@ -45,3 +45,6 @@ c.events()              # foot strike and foot off times in seconds
 - "12–13 of 14 muscles" usually means one channel is named only by a number in that trial. It is rarely a cut-off problem (243 walking trials are affected).
 - `emg_artefact_heavy` lists active channels with less than half their power above 20 Hz. Most are real EMG with heel-strike spikes, and a few are saturation transients. A 10–300 Hz band-pass removes most of it. Check these before using amplitude measures.
 - A channel named by a number counts as EMG only if it also has at least half its power above 20 Hz. Some files carry other analog devices (e.g. `Pin 23`) with slow, non-EMG waveforms.
+
+## summaries.py
+Per-subject gait metrics (speed, cadence, stride length, stride-time variability, stance per side, joint ranges, peak knee flexion in swing, hip extension, pelvic obliquity, CoM vertical excursion, ankle push-off power, peak vertical GRF), mean curves per side, the healthy reference (mean, SD, 5th/95th percentiles), and rule-based plain-language readings (red when more than 2 SD from the healthy mean, or speed under 0.8 m/s). Used by explorer.py.

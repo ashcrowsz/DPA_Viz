@@ -7,7 +7,7 @@ Python tools, analysis outputs and an interactive 3D explorer for the open gait 
 | Path | Contents |
 |---|---|
 | `gaitkit/` | A C3D reader that needs only numpy, plus the dataset inventory, subject-table cleaning, EMG checks, EMG channel-name recovery, stride processing pipeline, 3D viewer and explorer builder. See `gaitkit/README.md`. |
-| `viz/explorer/` | **Subject explorer**: a static website that shows any two subjects walking side by side in 3D. |
+| `viz/explorer/` | **Gait explorer website**. *Compare*: any two subjects walking side by side in 3D, each with a plain-language reading, 14 metrics against the healthy range, and gait curves on a healthy band whose cursor follows the animation. *Population*: a scatter of every subject on any two metrics (click to load), with group stats and correlations. *Guide*: the data, the gait cycle, each measure, and the limits. |
 | `viz/*.html`, `viz/*.png` | Single-trial 3D viewers and snapshots. |
 | `inventory/` | Inventory tables, the cleaned subject table, EMG checks and figures. |
 | `gait_dataset_overview.ipynb` | A walkthrough of everything, with outputs. |
