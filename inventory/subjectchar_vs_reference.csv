@@ -1,0 +1,22 @@
+subject,field,xlsx,reference,issue
+TVC09,InterAsisDistance,275.2,,missing in reference
+TVC22,Bodymass,72.0,83.0,mismatch
+TVC22,Height,1730.0,1700.0,mismatch
+TVC22,LLegLength,930.0,910.0,mismatch
+TVC22,RLegLength,930.0,910.0,mismatch
+TVC22,InterAsisDistance,284.137,311.403,mismatch
+TVC22,LAsisTrocanterDistance,71.224,68.648,mismatch
+TVC22,RAsisTrocanterDistance,71.224,68.648,mismatch
+TVC22,RKneeWidth,102.0,103.0,mismatch
+TVC22,LAnkleWidth,66.0,68.0,mismatch
+TVC22,RAnkleWidth,66.0,63.0,mismatch
+TVC22,LElbowWidth,66.0,60.0,mismatch
+TVC22,RElbowWidth,66.0,61.0,mismatch
+TVC22,LWristWidth,29.0,32.0,mismatch
+TVC22,RWristWidth,29.0,32.0,mismatch
+TVC22,RHandThickness,20.0,23.0,mismatch
+TVC39,LAsisTrocanterDistance,0.0,,missing in reference
+TVC39,RAsisTrocanterDistance,0.0,,missing in reference
+TVC48,LAsisTrocanterDistance,575.712,57.5712,mismatch
+TVC53,LAsisTrocanterDistance,73.156,,missing in reference
+TVC53,RAsisTrocanterDistance,75.088,,missing in reference

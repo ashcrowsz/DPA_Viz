@@ -1,0 +1,20 @@
+# Raw dataset (1.2 GB, public on Figshare; subject names in the files can hold personal data)
+138_HealthyPiG_10.05/
+50_StrokePiG/
+figshare/
+*.c3d
+*.zip
+
+# Regenerable outputs (python -m gaitkit.pipeline . processed)
+processed/
+
+# Paper PDF (cite it instead: https://doi.org/10.1038/s41597-023-02767-y)
+*.pdf
+
+# Local tooling
+.claude/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+desktop.ini
+.tokensave/
