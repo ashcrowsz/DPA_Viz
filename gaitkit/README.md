@@ -48,3 +48,6 @@ c.events()              # foot strike and foot off times in seconds
 
 ## summaries.py
 Per-subject gait metrics (speed, cadence, stride length, stride-time variability, stance per side, joint ranges, peak knee flexion in swing, hip extension, pelvic obliquity, CoM vertical excursion, ankle push-off power, peak vertical GRF), mean curves per side, the healthy reference (mean, SD, 5th/95th percentiles), and rule-based plain-language readings (red when more than 2 SD from the healthy mean, or speed under 0.8 m/s). Used by explorer.py.
+
+## procrustes.py
+Similarity Procrustes (Kabsch-Umeyama) alignment of two skeletons in numpy: centroids, centring, cross-covariance H = Y0^T X0, SVD H = U S V^T, rotation R = U D V^T with the reflection fix, scale s = tr(D S)/||X0||^2, translation t = mu_Y - s R mu_X. `python -m gaitkit.procrustes . procrustes` checks a known transform and writes the TVC03-on-SUBJ001 figure. The practical notebook procrustes_practical.ipynb is built by build_procrustes_notebook.py.

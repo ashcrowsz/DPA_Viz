@@ -11,6 +11,7 @@ Python tools, analysis outputs and an interactive 3D explorer for the open gait 
 | `viz/*.html`, `viz/*.png` | Single-trial 3D viewers and snapshots. |
 | `inventory/` | Inventory tables, the cleaned subject table, EMG checks and figures. |
 | `gait_dataset_overview.ipynb` | A walkthrough of everything, with outputs. |
+| `procrustes_practical.ipynb` | Practical: aligning two skeletons with Procrustes (centroids, cross-covariance SVD, rotation with reflection fix, scale, translation), with 3D figures. |
 | `APPROACH_AND_FINDINGS.md` | What was done, what the data showed, and what it can be used for. |
 | `HANDOFF_PROMPT.md` | A step-by-step prompt to reproduce the work, with expected results. |
 
