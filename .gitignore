@@ -18,3 +18,10 @@ __pycache__/
 .ipynb_checkpoints/
 desktop.ini
 .tokensave/
+
+# Web app
+web/node_modules/
+web/dist/
+
+# Old static explorer (replaced by web/; rebuild with python -m gaitkit.explorer)
+viz/explorer/

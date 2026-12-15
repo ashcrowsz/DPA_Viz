@@ -7,7 +7,7 @@ Python tools, analysis outputs and an interactive 3D explorer for the open gait 
 | Path | Contents |
 |---|---|
 | `gaitkit/` | A C3D reader that needs only numpy, plus the dataset inventory, subject-table cleaning, EMG checks, EMG channel-name recovery, stride processing pipeline, 3D viewer and explorer builder. See `gaitkit/README.md`. |
-| `viz/explorer/` | **Gait explorer website**. *Compare*: any two subjects walking side by side in 3D, each with a plain-language reading, 14 metrics against the healthy range, and gait curves on a healthy band whose cursor follows the animation. *Population*: a scatter of every subject on any two metrics (click to load), with group stats and correlations. *Guide*: the data, the gait cycle, each measure, and the limits. |
+| `web/` | **Gait explorer website**, a React app built with Meta's [Astryx](https://github.com/meta/astryx) design system. Data lives in `web/public/data` (made by `python -m gaitkit.site`). *Compare*: any two subjects walking side by side in 3D, each with a plain-language reading, 14 metrics against the healthy range, and gait curves on a healthy band whose cursor follows the animation. *Population*: a scatter of every subject on any two metrics (click to load), with group stats and correlations. *Guide*: the data, the gait cycle, each measure, and the limits. |
 | `viz/*.html`, `viz/*.png` | Single-trial 3D viewers and snapshots. |
 | `inventory/` | Inventory tables, the cleaned subject table, EMG checks and figures. |
 | `gait_dataset_overview.ipynb` | A walkthrough of everything, with outputs. |
@@ -30,22 +30,22 @@ python -m gaitkit.explorer . viz/explorer
 
 Requirements: Python 3, numpy, pandas, scipy, matplotlib and openpyxl.
 
-## Hosting the explorer on Cloudflare Workers
-`wrangler.jsonc` deploys `viz/explorer/` as static assets, so the default deploy command `npx wrangler deploy` works with no build step. The `name` in that file must match the Worker's name in the Cloudflare dashboard.
+## Hosting on Cloudflare Workers
+`wrangler.jsonc` builds the app (`cd web && npm ci && npm run build`) and serves `web/dist` as static assets, so the default deploy command `npx wrangler deploy` needs no other settings. The `name` in that file must match the Worker's name in the Cloudflare dashboard.
 
-## Hosting the explorer on Cloudflare Pages (alternative)
-`viz/explorer/` is a ready-built static site: no build step and no server code.
-1. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and choose this repository.
-2. Set **Framework preset** to *None*, leave **Build command** empty, and set **Build output directory** to `viz/explorer`.
-3. Deploy. The site has 602 files (about 58 MB) and the largest is under 1 MB, which is well within Pages limits.
-
-To try it locally:
+To run it locally:
 
 ```
-python -m http.server 8765 --directory viz/explorer
+cd web
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8765.
+To refresh the data after re-running the pipeline:
+
+```
+python -m gaitkit.site . web/public
+```
 
 ## Data licence and attribution
 The motion data shown in the explorer is derived from the dataset above, published on Figshare by Van Criekinge, Saeys, Truijen, Vereeck, Sloot and Hallemans (2023). Cite the paper and the Figshare collection when using it, and check the licence shown on the Figshare page before redistributing.
