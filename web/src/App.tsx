@@ -21,9 +21,10 @@ import {player} from './player';
 import {Panel, type Order} from './Panel';
 import {Guide} from './Guide';
 import {ProcrustesLab} from './ProcrustesLab';
+import {TpAcp} from './TpAcp';
 import type {Mode} from './engine';
 
-type Page = 'compare' | 'population' | 'procrustes' | 'guide';
+type Page = 'compare' | 'population' | 'procrustes' | 'acp' | 'guide';
 const PAPER = 'https://doi.org/10.1038/s41597-023-02767-y';
 
 export function App() {
@@ -39,8 +40,8 @@ export function App() {
     <TopNav
       heading={<TopNavHeading heading="Gait explorer" subheading="138 healthy adults · 50 stroke survivors" />}
       centerContent={<>
-        {(['compare', 'population', 'procrustes', 'guide'] as Page[]).map(p => (
-          <TopNavItem key={p} label={p[0].toUpperCase() + p.slice(1)} isSelected={page === p}
+        {(['compare', 'population', 'procrustes', 'acp', 'guide'] as Page[]).map(p => (
+          <TopNavItem key={p} label={p === 'acp' ? 'TP ACP' : p[0].toUpperCase() + p.slice(1)} isSelected={page === p}
             href={`#${p}`} onClick={e => { e.preventDefault(); setPage(p); }} />
         ))}
       </>}
@@ -53,6 +54,7 @@ export function App() {
         : !site ? <VStack padding={6}><Text type="supporting">Loading…</Text></VStack>
         : page === 'compare' ? <Compare site={site} chosen={chosen} choose={choose} order={order} setOrder={setOrder} />
         : page === 'procrustes' ? <ProcrustesLab site={site} />
+          : page === 'acp' ? <TpAcp />
         : page === 'population' ? <Population site={site} chosen={chosen} choose={choose} goCompare={() => setPage('compare')} />
         : <Guide counts={site.counts} />}
     </AppShell>
